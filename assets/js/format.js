@@ -40,7 +40,9 @@ export function formatUnitQty(value, unit = '') {
   const num = Number(value);
   if (!Number.isFinite(num)) return unit ? `0 ${unit}` : '0';
   const isWhole = Math.abs(num - Math.round(num)) < 1e-6;
-  const text = isWhole ? formatNumber(Math.round(num), 0) : formatNumber(num, 1);
+  const isOneDec = Math.abs(num * 10 - Math.round(num * 10)) < 1e-6;
+  const decimals = isWhole ? 0 : isOneDec ? 1 : 2;
+  const text = formatNumber(isWhole ? Math.round(num) : num, decimals);
   if (!unit) return text;
   if (unit === 'tray' && num > 1) return `${text} trays`;
   return `${text} ${unit}`;
