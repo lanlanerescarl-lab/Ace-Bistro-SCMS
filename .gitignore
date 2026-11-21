@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Archives
+*.zip
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs and environment
+*.log
+npm-debug.log*
+.env
+.env*
+
+# Editor and tool folders
+.vscode/
+.idea/
+.gemini/
+.antigravity/
+.cursor/
+.claude/
+*.swp
+*~

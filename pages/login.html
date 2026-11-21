@@ -1,0 +1,103 @@
+<!--
+  Purpose: Sign-in placeholder screen for Ace Bistro SCMS (does not read, store, or transmit passwords).
+  Roles: everyone (no sidebar).
+  Script: ../assets/js/config.js (Stage 0 module check; wired to ../assets/js/page-login.js in Stage 2).
+  Query keys: reason (expired | locked).
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>Sign In · Ace Bistro SCM</title>
+  <link rel="icon" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-900 flex flex-col justify-center items-center p-4">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-green-700 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white">Skip to main content</a>
+
+  <header class="mb-6 flex items-center gap-3">
+    <div class="flex size-10 items-center justify-center rounded-xl bg-green-700 text-lg font-bold text-white" aria-hidden="true">ab</div>
+    <div>
+      <p class="text-lg font-bold leading-tight text-green-800">Ace Bistro</p>
+      <p class="text-xs text-slate-600">Supply Chain Management System</p>
+    </div>
+  </header>
+
+  <main id="main" class="w-full max-w-md">
+    <noscript>
+      <p class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">This app needs JavaScript.</p>
+    </noscript>
+
+    <section class="card p-6 sm:p-8" aria-labelledby="login-heading">
+      <div class="mb-6">
+        <h1 id="login-heading" class="text-xl font-bold text-slate-900">Sign in to your account</h1>
+        <p class="mt-1 text-sm text-slate-600">Enter your staff username to access the supply chain workspace.</p>
+      </div>
+
+      <div id="login-reason-notice" class="mb-4 hidden rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="status"></div>
+      <div id="login-lock-notice" class="mb-4 hidden rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert"></div>
+
+      <!-- Client-side checks are for convenience only; the real validation will be on the server. -->
+      <form id="login-form" action="login.html" method="post" novalidate class="space-y-4">
+        <div>
+          <label for="username" class="block text-sm font-medium text-slate-800">Username</label>
+          <input
+            id="username"
+            name="username"
+            type="text"
+            autocomplete="username"
+            maxlength="40"
+            pattern="[A-Za-z0-9._-]{3,40}"
+            required
+            aria-describedby="username-help"
+            class="input mt-1"
+            placeholder="e.g. carljohn"
+          >
+          <p id="username-help" class="mt-1 text-xs text-slate-600">3 to 40 letters, digits, dots, underscores, or hyphens.</p>
+        </div>
+
+        <div>
+          <label for="password" class="block text-sm font-medium text-slate-800">Password</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            maxlength="128"
+            required
+            aria-describedby="password-help"
+            class="input mt-1"
+            placeholder="••••••••"
+          >
+          <p id="password-help" class="mt-1 text-xs text-slate-600">Password is never read, stored, or sent by this front-end prototype.</p>
+        </div>
+
+        <button id="login-submit" type="submit" class="btn-primary w-full">
+          <svg class="size-4 shrink-0" aria-hidden="true"><use href="../assets/icons.svg#i-lock"/></svg>
+          <span>Sign in</span>
+        </button>
+      </form>
+
+      <div id="login-result" class="mt-5 rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-700" role="status">
+        <div class="flex items-start gap-2">
+          <svg class="mt-0.5 size-4 shrink-0 text-green-700" aria-hidden="true"><use href="../assets/icons.svg#i-info"/></svg>
+          <div>
+            <p class="font-semibold text-slate-800">Prototype: sign-in is not connected</p>
+            <p class="mt-0.5 text-slate-600">Demo role is configured in <code>assets/js/config.js</code>. Continue directly to the workspace:</p>
+            <p class="mt-2">
+              <a id="login-continue-link" href="dashboard.html" class="inline-flex min-h-11 items-center gap-1 font-semibold text-green-700 underline hover:text-green-800">
+                <span>Open Administrator Dashboard</span>
+                <svg class="size-3.5 shrink-0" aria-hidden="true"><use href="../assets/icons.svg#i-arrow-up-right"/></svg>
+              </a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="../assets/js/config.js"></script>
+</body>
+</html>
