@@ -1,7 +1,7 @@
 <!--
   Purpose: Sign-in placeholder screen for Ace Bistro SCMS (does not read, store, or transmit passwords).
   Roles: everyone (no sidebar).
-  Script: ../assets/js/config.js (Stage 0 module check; wired to ../assets/js/page-login.js in Stage 2).
+  Script: ../assets/js/page-login.js
   Query keys: reason (expired | locked).
 -->
 <!doctype html>
@@ -37,7 +37,10 @@
       </div>
 
       <div id="login-reason-notice" class="mb-4 hidden rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="status"></div>
-      <div id="login-lock-notice" class="mb-4 hidden rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert"></div>
+      <div id="login-lock-notice" class="mb-4 hidden rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">
+        <p class="font-semibold">Too many attempts. Try again in <span id="login-lock-seconds" aria-hidden="true">30</span> seconds.</p>
+      </div>
+      <p id="login-lock-sr" class="sr-only" role="status" aria-live="polite"></p>
 
       <!-- Client-side checks are for convenience only; the real validation will be on the server. -->
       <form id="login-form" action="login.html" method="post" novalidate class="space-y-4">
@@ -74,6 +77,8 @@
           <p id="password-help" class="mt-1 text-xs text-slate-600">Password is never read, stored, or sent by this front-end prototype.</p>
         </div>
 
+        <div id="login-submit-feedback" class="hidden"></div>
+
         <button id="login-submit" type="submit" class="btn-primary w-full">
           <svg class="size-4 shrink-0" aria-hidden="true"><use href="../assets/icons.svg#i-lock"/></svg>
           <span>Sign in</span>
@@ -88,7 +93,7 @@
             <p class="mt-0.5 text-slate-600">Demo role is configured in <code>assets/js/config.js</code>. Continue directly to the workspace:</p>
             <p class="mt-2">
               <a id="login-continue-link" href="dashboard.html" class="inline-flex min-h-11 items-center gap-1 font-semibold text-green-700 underline hover:text-green-800">
-                <span>Open Administrator Dashboard</span>
+                <span id="login-continue-text">Open Administrator / Owner Workspace</span>
                 <svg class="size-3.5 shrink-0" aria-hidden="true"><use href="../assets/icons.svg#i-arrow-up-right"/></svg>
               </a>
             </p>
@@ -98,6 +103,6 @@
     </section>
   </main>
 
-  <script type="module" src="../assets/js/config.js"></script>
+  <script type="module" src="../assets/js/page-login.js"></script>
 </body>
 </html>

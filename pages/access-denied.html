@@ -1,0 +1,59 @@
+<!--
+  Purpose: Cosmetic role-based access denied screen shown when a demo role visits a restricted page.
+  Roles: admin cashier kitchen inventory procurement (everyone, with sidebar).
+  Script: ../assets/js/shell.js (no page script required).
+  Query keys: none.
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>Access Denied · Ace Bistro SCM</title>
+  <link rel="icon" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-900" data-roles="admin cashier kitchen inventory procurement">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-green-700 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white">Skip to main content</a>
+  <div id="shell"></div>
+
+  <main id="main" class="lg:pl-64 pt-16">
+    <div class="mx-auto max-w-3xl p-4 sm:p-6 lg:p-8">
+      <noscript>
+        <p class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">This app needs JavaScript.</p>
+      </noscript>
+
+      <div class="mb-6">
+        <h1 class="text-2xl font-bold text-green-800">Access Denied</h1>
+        <p class="mt-1 text-sm text-slate-600">Your current role does not have permission to open that page.</p>
+      </div>
+
+      <section class="card p-6 sm:p-8" aria-labelledby="denied-heading">
+        <div class="flex items-start gap-4">
+          <div class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-700" aria-hidden="true">
+            <svg class="size-6" aria-hidden="true"><use href="../assets/icons.svg#i-lock"/></svg>
+          </div>
+          <div class="space-y-3">
+            <h2 id="denied-heading" class="text-lg font-bold text-slate-900">Restricted module for this role</h2>
+            <p class="text-sm text-slate-700">
+              Use the navigation sidebar to open a module assigned to your current role, or change the demo role constant <code>ROLE</code> in <code>assets/js/config.js</code>.
+            </p>
+            <div class="rounded-lg border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900">
+              <p class="font-semibold">Security scope note: role hiding is cosmetic only</p>
+              <p class="mt-1">
+                Hiding sidebar links, buttons, and pages in this front-end prototype is for UI demonstration only; a real server must enforce authentication and role authorization on every request.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <a href="login.html" class="btn-secondary">Back to Sign In</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="../assets/js/shell.js"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!--
+  Purpose: Standalone HTTP 429 "Too many requests" screen with accessible countdown and manual retry.
+  Roles: everyone (no sidebar).
+  Script: ../assets/js/page-too-many-requests.js
+  Query keys: wait (seconds, integer clamped to 1..3600, default 30).
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>Too Many Requests · Ace Bistro SCM</title>
+  <link rel="icon" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-900 flex flex-col justify-center items-center p-4">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-green-700 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white">Skip to main content</a>
+
+  <header class="mb-6 flex items-center gap-3">
+    <div class="flex size-10 items-center justify-center rounded-xl bg-green-700 text-lg font-bold text-white" aria-hidden="true">ab</div>
+    <div>
+      <p class="text-lg font-bold leading-tight text-green-800">Ace Bistro</p>
+      <p class="text-xs text-slate-600">Supply Chain Management System</p>
+    </div>
+  </header>
+
+  <main id="main" class="w-full max-w-md">
+    <noscript>
+      <p class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">This app needs JavaScript.</p>
+    </noscript>
+
+    <section class="card p-6 sm:p-8 text-center" aria-labelledby="rate-limit-heading">
+      <div class="mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-amber-100 text-amber-800" aria-hidden="true">
+        <svg class="size-6" aria-hidden="true"><use href="../assets/icons.svg#i-clock"/></svg>
+      </div>
+
+      <h1 id="rate-limit-heading" class="text-xl font-bold text-slate-900">Too many requests</h1>
+      <p class="mt-2 text-sm text-slate-600">
+        You sent too many requests in a short period. Please wait for the cooldown timer to finish before trying again.
+      </p>
+
+      <div class="my-6 rounded-xl border border-amber-200 bg-amber-50 p-4" aria-hidden="true">
+        <p class="text-xs font-semibold uppercase tracking-wide text-amber-900">Wait time remaining</p>
+        <p id="wait-countdown-visible" class="mt-1 text-3xl font-bold text-amber-900">30s</p>
+      </div>
+
+      <p id="wait-countdown-sr" class="sr-only" role="status" aria-live="polite"></p>
+
+      <div class="space-y-3">
+        <button id="retry-btn" type="button" class="btn-primary w-full" disabled>
+          <svg class="size-4 shrink-0" aria-hidden="true"><use href="../assets/icons.svg#i-refresh-cw"/></svg>
+          <span>Try again</span>
+        </button>
+
+        <p class="pt-1 text-xs text-slate-600">
+          Or return to your role start page:
+          <a id="home-link" href="dashboard.html" class="inline-flex min-h-11 items-center font-semibold text-green-700 underline hover:text-green-800">Open Workspace</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="../assets/js/page-too-many-requests.js"></script>
+</body>
+</html>
