@@ -1,0 +1,188 @@
+<!--
+  Purpose: Executive Supply Chain Dashboard displaying KPIs, sales trend, dish ranking, stock status, suggested purchases, open POs, near-expiry, and purchase history.
+  Roles: admin
+  Script: ../assets/js/page-dashboard.js
+  Query keys: none.
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>Dashboard · Ace Bistro SCM</title>
+  <link rel="icon" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-900" data-roles="admin">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-green-700 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white">Skip to main content</a>
+  <div id="shell"></div>
+
+  <main id="main" class="lg:pl-64 pt-16">
+    <div class="mx-auto max-w-[1360px] p-4 sm:p-6 lg:p-7 space-y-5">
+      <noscript>
+        <p class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">This app needs JavaScript.</p>
+      </noscript>
+
+      <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+        <h1 class="text-2xl font-bold text-green-800">Dashboard</h1>
+        <p id="dashboard-date" class="text-sm text-slate-600"></p>
+      </div>
+
+      <!-- Row 1: 4 KPI Cards -->
+      <section id="kpi-card-group" aria-labelledby="kpi-heading">
+        <h2 id="kpi-heading" class="sr-only">Key Performance Indicators</h2>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <a href="reports.html?r=sales-trend" class="card block transition-shadow hover:shadow-md">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-600">Today's Sales</span>
+              <svg class="size-5 text-green-700" aria-hidden="true"><use href="../assets/icons.svg#i-peso"/></svg>
+            </div>
+            <p id="kpi-sales-value" class="mt-2 text-3xl font-bold text-slate-900">—</p>
+            <p id="kpi-sales-sub" class="mt-2 flex items-center gap-1 text-xs font-medium text-green-700"></p>
+          </a>
+
+          <a href="inventory.html?status=low" class="card block transition-shadow hover:shadow-md">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-600">Low-Stock Ingredients</span>
+              <svg class="size-5 text-amber-700" aria-hidden="true"><use href="../assets/icons.svg#i-alert-triangle"/></svg>
+            </div>
+            <p id="kpi-low-stock-value" class="mt-2 text-3xl font-bold text-slate-900">—</p>
+            <p class="mt-2 text-xs font-medium text-amber-800">At or below reorder level</p>
+          </a>
+
+          <a href="purchase-orders.html?status=pending" class="card block transition-shadow hover:shadow-md">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-600">Pending Purchase Orders</span>
+              <svg class="size-5 text-green-700" aria-hidden="true"><use href="../assets/icons.svg#i-clipboard"/></svg>
+            </div>
+            <p id="kpi-pending-po-value" class="mt-2 text-3xl font-bold text-slate-900">—</p>
+            <p id="kpi-pending-po-sub" class="mt-2 text-xs font-medium text-green-700"></p>
+          </a>
+
+          <a href="inventory.html?status=near" class="card block transition-shadow hover:shadow-md">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-600">Near-Expiry Items</span>
+              <svg class="size-5 text-orange-700" aria-hidden="true"><use href="../assets/icons.svg#i-clock"/></svg>
+            </div>
+            <p id="kpi-near-expiry-value" class="mt-2 text-3xl font-bold text-slate-900">—</p>
+            <p class="mt-2 text-xs font-medium text-orange-800">Use within the next 3 days</p>
+          </a>
+        </div>
+      </section>
+
+      <!-- Row 2: Sales Trend + Best-Selling and Slow-Moving Dishes -->
+      <div class="grid grid-cols-1 gap-4 xl:grid-cols-3">
+        <section id="sales-trend-card" class="card xl:col-span-2" aria-labelledby="sales-trend-heading">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 id="sales-trend-heading" class="text-base font-bold text-green-800">Daily and Monthly Sales Trend</h2>
+              <p id="sales-trend-range" class="mt-0.5 text-xs text-slate-600"></p>
+            </div>
+            <div class="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5" role="group" aria-label="Sales trend period">
+              <button
+                id="trend-btn-daily"
+                type="button"
+                aria-pressed="true"
+                class="min-h-9 rounded-md bg-white px-3.5 py-1 text-xs font-semibold text-slate-900 shadow-2xs cursor-pointer"
+              >Daily</button>
+              <button
+                id="trend-btn-monthly"
+                type="button"
+                aria-pressed="false"
+                class="min-h-9 rounded-md px-3.5 py-1 text-xs font-medium text-slate-700 hover:text-slate-900 cursor-pointer"
+              >Monthly</button>
+            </div>
+          </div>
+          <div id="sales-trend-chart" class="mt-3"></div>
+        </section>
+
+        <section id="best-selling-card" class="card" aria-labelledby="best-selling-heading">
+          <h2 id="best-selling-heading" class="text-base font-bold text-green-800">Best-Selling and Slow-Moving Dishes</h2>
+          <div class="mt-2 flex items-center justify-between text-xs">
+            <span class="font-bold uppercase tracking-wide text-green-800">Best-Selling</span>
+            <span class="text-slate-600">Portions today</span>
+          </div>
+          <div id="best-selling-list" class="mt-3 space-y-3.5"></div>
+        </section>
+      </div>
+
+      <!-- Row 3: Current Ingredient Inventory Status + Suggested Purchase Quantities -->
+      <div class="grid grid-cols-1 gap-4 xl:grid-cols-3">
+        <section id="inventory-status-card" class="card xl:col-span-2" aria-labelledby="inventory-status-heading">
+          <h2 id="inventory-status-heading" class="text-base font-bold text-green-800">Current Ingredient Inventory Status</h2>
+          <p id="inventory-status-count" class="mt-0.5 text-xs text-slate-600" aria-live="polite"></p>
+
+          <div class="mt-3 overflow-x-auto rounded-lg" tabindex="0" role="region" aria-label="Current ingredient inventory status">
+            <table class="data-table">
+              <caption class="sr-only">Current ingredient inventory status</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Ingredient</th>
+                  <th scope="col">Unit</th>
+                  <th scope="col">Stock Level</th>
+                  <th scope="col">Reorder Level</th>
+                  <th scope="col">Expiry Date</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="inventory-status-rows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="suggested-purchases-card" class="card flex flex-col justify-between" aria-labelledby="suggested-purchases-heading">
+          <div>
+            <h2 id="suggested-purchases-heading" class="text-base font-bold text-green-800">Suggested Purchase Quantities</h2>
+            <p class="mt-0.5 text-xs text-slate-600">Based on stock levels and recent usage.</p>
+            <div id="suggested-purchases-list" class="mt-4"></div>
+          </div>
+          <a href="procurement.html" class="btn-primary mt-5 w-full">Create Purchase Order</a>
+        </section>
+      </div>
+
+      <!-- Row 4: Pending POs + Near-Expiry and Wastage + Purchase History -->
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <section id="pending-po-card" class="card flex flex-col justify-between" aria-labelledby="pending-po-heading">
+          <div>
+            <h2 id="pending-po-heading" class="text-base font-bold text-green-800">Pending Purchase Orders</h2>
+            <div id="pending-po-list" class="mt-3"></div>
+          </div>
+          <p id="pending-po-footer" class="mt-4 text-xs text-slate-600"></p>
+        </section>
+
+        <section id="near-expiry-card" class="card flex flex-col justify-between" aria-labelledby="near-expiry-heading">
+          <div>
+            <h2 id="near-expiry-heading" class="text-base font-bold text-green-800">Near-Expiry and Wastage</h2>
+            <div id="near-expiry-list" class="mt-3"></div>
+          </div>
+          <div class="mt-4 flex items-center justify-between rounded-xl border border-orange-100 bg-orange-50 px-4 py-3">
+            <span class="text-xs font-semibold text-orange-900">Wastage this week</span>
+            <span id="wastage-week-total" class="text-lg font-bold text-orange-950"></span>
+          </div>
+        </section>
+
+        <section id="purchase-history-card" class="card flex flex-col justify-between" aria-labelledby="purchase-history-heading">
+          <div>
+            <h2 id="purchase-history-heading" class="text-base font-bold text-green-800">Purchase History and Spending Summary</h2>
+            <div class="mt-2 flex items-baseline gap-2.5">
+              <p id="purchase-month-total" class="text-3xl font-bold text-slate-900"></p>
+              <p id="purchase-month-label" class="text-xs text-slate-600">November to date</p>
+            </div>
+            <div id="purchase-history-chart" class="mt-3"></div>
+            <p id="purchase-history-range" class="mt-2 text-xs text-slate-600"></p>
+          </div>
+          <div id="purchase-history-latest" class="mt-3 flex items-center justify-between text-xs text-slate-600"></div>
+        </section>
+      </div>
+
+      <div>
+        <a href="reports.html" class="btn-secondary">View all reports</a>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="../assets/js/shell.js"></script>
+  <script type="module" src="../assets/js/page-dashboard.js"></script>
+</body>
+</html>

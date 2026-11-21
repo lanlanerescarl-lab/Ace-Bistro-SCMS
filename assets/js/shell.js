@@ -237,16 +237,16 @@ export async function initShell() {
     'a',
     {
       href: 'login.html',
-      class: 'inline-flex min-h-11 items-center rounded-lg px-2.5 text-xs font-semibold text-green-800 hover:bg-slate-100 hover:text-green-900'
+      class: 'inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-2 text-xs font-semibold text-green-800 hover:bg-slate-100 hover:text-green-900'
     },
     'Log out'
   );
 
   const header = el(
     'header',
-    { class: 'fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 lg:px-6' },
-    el('div', { class: 'flex items-center gap-2' }, menuBtn, brandLink),
-    el('div', { class: 'flex items-center gap-3 sm:gap-5' }, alertsWrapper, userChip, logoutLink)
+    { class: 'fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-3 sm:px-4 lg:px-6' },
+    el('div', { class: 'flex items-center gap-1.5 sm:gap-2' }, menuBtn, brandLink),
+    el('div', { class: 'flex items-center gap-2 sm:gap-5' }, alertsWrapper, userChip, logoutLink)
   );
 
   const drawerCloseBtn = el(
