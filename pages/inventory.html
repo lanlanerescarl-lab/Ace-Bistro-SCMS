@@ -1,0 +1,164 @@
+<!--
+  Purpose: Ingredient Inventory list with search, status filter, 2x well-stocked bars, Refresh button, and Record movement dialog.
+  Roles: admin kitchen inventory procurement
+  Script: ../assets/js/page-inventory.js
+  Query keys: status (all | low | near | out | critical | in-stock).
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>Inventory · Ace Bistro SCM</title>
+  <link rel="icon" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-900" data-roles="admin kitchen inventory procurement">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-green-700 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white">Skip to main content</a>
+  <div id="shell"></div>
+
+  <main id="main" class="lg:pl-64 pt-16">
+    <div class="mx-auto max-w-[1360px] p-4 sm:p-6 lg:p-7 space-y-5">
+      <noscript>
+        <p class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">This app needs JavaScript.</p>
+      </noscript>
+
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-bold text-green-800">Ingredient Inventory</h1>
+          <p class="mt-0.5 text-sm text-slate-600">Usable stock across active batches, reorder thresholds, and expiry status.</p>
+        </div>
+        <div id="inventory-top-actions" class="flex flex-wrap items-center gap-2.5"></div>
+      </div>
+
+      <section id="inventory-list-card" class="card" aria-labelledby="inventory-table-heading">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="inventory-table-heading" class="text-base font-bold text-green-800">Current Stock Levels</h2>
+            <p id="inventory-result-count" class="mt-0.5 text-xs text-slate-600" aria-live="polite"></p>
+          </div>
+
+          <div class="flex flex-wrap items-end gap-3">
+            <div class="w-full sm:w-60">
+              <label for="inventory-search" class="block text-xs font-medium text-slate-700">Search ingredient</label>
+              <input
+                id="inventory-search"
+                type="search"
+                maxlength="60"
+                autocomplete="off"
+                placeholder="Search by ingredient name…"
+                class="input mt-1"
+              >
+            </div>
+
+            <div class="w-full sm:w-48">
+              <label for="inventory-status-filter" class="block text-xs font-medium text-slate-700">Filter by status</label>
+              <select id="inventory-status-filter" class="input mt-1">
+                <option value="all">All ingredients</option>
+                <option value="low">Needs restocking (Low / Critical / Out)</option>
+                <option value="near">Near-Expiry (within 3 days)</option>
+                <option value="out">Out of Stock</option>
+                <option value="critical">Critical</option>
+                <option value="in-stock">In Stock</option>
+              </select>
+            </div>
+
+            <button id="inventory-refresh-btn" type="button" class="btn-secondary">
+              <svg class="size-4 shrink-0" aria-hidden="true"><use href="../assets/icons.svg#i-refresh-cw"/></svg>
+              <span>Refresh</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-4 overflow-x-auto rounded-lg" tabindex="0" role="region" aria-label="Ingredient inventory list">
+          <table class="data-table">
+            <caption class="sr-only">Ingredient inventory list</caption>
+            <thead>
+              <tr>
+                <th scope="col">Ingredient</th>
+                <th scope="col">Unit</th>
+                <th scope="col">Stock Level</th>
+                <th scope="col">Reorder Level</th>
+                <th scope="col">2× Stock Bar</th>
+                <th scope="col">Earliest Expiry</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <dialog id="movement-dialog" class="m-auto w-full max-w-lg rounded-xl border border-slate-200 bg-white p-0 text-slate-900 shadow-xl backdrop:bg-slate-900/40" aria-labelledby="movement-dialog-title">
+      <div class="p-6">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 id="movement-dialog-title" class="text-lg font-bold text-slate-900">Record Stock Movement</h2>
+          <button type="button" data-dialog-close class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 cursor-pointer" aria-label="Close dialog">
+            <svg class="size-5" aria-hidden="true"><use href="../assets/icons.svg#i-x"/></svg>
+          </button>
+        </div>
+
+        <!-- Client-side checks are for convenience only; the real validation will be on the server. -->
+        <form id="movement-form" novalidate class="mt-4 space-y-4">
+          <div>
+            <label for="move-ingredient" class="block text-sm font-medium text-slate-800">Ingredient</label>
+            <select id="move-ingredient" name="ingredient_id" required aria-describedby="move-ingredient-help" class="input mt-1"></select>
+            <p id="move-ingredient-help" class="mt-1 text-xs text-slate-600">Select the ingredient affected by this transaction.</p>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label for="move-type" class="block text-sm font-medium text-slate-800">Movement type</label>
+              <select id="move-type" name="transaction_type" required class="input mt-1"></select>
+            </div>
+
+            <div>
+              <label for="move-quantity" class="block text-sm font-medium text-slate-800">Quantity</label>
+              <input
+                id="move-quantity"
+                name="quantity"
+                type="number"
+                step="0.1"
+                min="0.1"
+                max="10000"
+                required
+                autocomplete="off"
+                placeholder="e.g. 2.5"
+                class="input mt-1"
+              >
+            </div>
+          </div>
+
+          <div id="move-reason-group">
+            <!-- EXTRA (not in the proposal ERD): inventory_transaction.reason -->
+            <label for="move-reason" class="block text-sm font-medium text-slate-800">Wastage reason</label>
+            <select id="move-reason" name="reason" class="input mt-1">
+              <option value="Spoilage">Spoilage</option>
+              <option value="Expired">Expired</option>
+              <option value="Preparation waste">Preparation waste</option>
+              <option value="Damaged">Damaged</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="move-date" class="block text-sm font-medium text-slate-800">Transaction date</label>
+            <input id="move-date" name="transaction_date" type="date" required class="input mt-1">
+          </div>
+
+          <div data-form-result class="hidden"></div>
+
+          <div class="flex flex-wrap justify-end gap-2.5 border-t border-slate-100 pt-4">
+            <button type="button" data-dialog-close class="btn-secondary">Cancel</button>
+            <button id="move-submit-btn" type="submit" class="btn-primary">Save movement</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+  </main>
+
+  <script type="module" src="../assets/js/shell.js"></script>
+  <script type="module" src="../assets/js/page-inventory.js"></script>
+</body>
+</html>
