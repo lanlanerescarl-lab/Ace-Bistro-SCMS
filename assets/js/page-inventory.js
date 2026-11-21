@@ -181,7 +181,7 @@ async function loadInventoryCard() {
         class: 'w-36',
         cell: (r) => {
           const fill = r.wellStocked
-            ? 'fill-green-700'
+            ? 'fill-brand'
             : r.isLow
             ? 'fill-amber-600'
             : 'fill-green-600';

@@ -1,0 +1,89 @@
+<!--
+  Purpose: Single Purchase Order screen with print layout, supplier details, ordered/received line items, and link to Receiving.
+  Roles: admin procurement
+  Script: ../assets/js/page-purchase-order-detail.js
+  Query keys: id (po_id, digits only).
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>Purchase Order Detail · Ace Bistro SCM</title>
+  <link rel="icon" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-900" data-roles="admin procurement">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white">Skip to main content</a>
+  <div id="shell"></div>
+
+  <main id="main" class="lg:pl-64 pt-16">
+    <div class="mx-auto max-w-4xl p-4 sm:p-6 lg:p-7 space-y-5">
+      <div class="no-print">
+        <a href="purchase-orders.html" class="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand hover:text-green-800 hover:underline">
+          <svg class="size-4 shrink-0" aria-hidden="true"><use href="../assets/icons.svg#i-arrow-left"/></svg>
+          <span>Back to Purchase Orders</span>
+        </a>
+      </div>
+
+      <noscript>
+        <p class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">This app needs JavaScript.</p>
+      </noscript>
+
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 id="po-detail-title" class="text-2xl font-bold text-green-800">Purchase Order</h1>
+          <p id="po-detail-subtitle" class="mt-0.5 text-sm text-slate-600">Printable purchase order document and delivery receiving record.</p>
+        </div>
+        <div id="po-detail-actions" class="no-print flex flex-wrap items-center gap-2.5"></div>
+      </div>
+
+      <section id="po-detail-card" class="card p-6 sm:p-8 print:border-0 print:shadow-none" aria-labelledby="po-sheet-heading">
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5">
+          <div class="flex items-center gap-3">
+            <div class="flex size-10 items-center justify-center rounded-xl bg-brand text-base font-bold text-white" aria-hidden="true">ab</div>
+            <div>
+              <h2 id="po-sheet-heading" class="text-lg font-bold text-slate-900">Ace Bistro — Purchase Order</h2>
+              <p class="text-xs text-slate-600">Supply Chain Management System</p>
+            </div>
+          </div>
+          <div id="po-status-box" class="text-right"></div>
+        </div>
+
+        <div id="po-meta-grid" class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"></div>
+
+        <div class="mt-6">
+          <h3 class="text-sm font-bold text-slate-900">Ordered Line Items</h3>
+          <div class="mt-2 overflow-x-auto rounded-lg" tabindex="0" role="region" aria-label="Purchase order line items">
+            <table class="data-table">
+              <caption class="sr-only">Purchase order line items</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Ingredient</th>
+                  <th scope="col">Ordered Qty</th>
+                  <th scope="col">Unit Cost</th>
+                  <th scope="col">Received Qty</th>
+                  <th scope="col">Line Total</th>
+                </tr>
+              </thead>
+              <tbody id="po-items-rows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-4">
+          <p class="text-xs text-slate-600">Prepared for vendor fulfilment and goods receiving verification.</p>
+          <div class="flex items-baseline gap-3">
+            <span class="text-sm font-semibold text-slate-700">Order Total:</span>
+            <span id="po-grand-total" class="text-2xl font-bold text-slate-900"></span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="../assets/js/shell.js"></script>
+  <script type="module" src="../assets/js/page-purchase-order-detail.js"></script>
+</body>
+</html>

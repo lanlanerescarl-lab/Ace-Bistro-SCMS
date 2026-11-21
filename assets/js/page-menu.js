@@ -176,7 +176,7 @@ await load('#menu-list-card', async () => {
           el(
             'div',
             {
-              class: 'flex size-9 shrink-0 items-center justify-center rounded-lg border border-green-100 bg-green-50 text-green-700',
+              class: 'flex size-9 shrink-0 items-center justify-center rounded-lg border border-green-100 bg-green-50 text-brand',
               'aria-hidden': 'true'
             },
             icon('utensils', 'size-4')

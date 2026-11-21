@@ -41,7 +41,7 @@ export function wireImageUpload({ inputEl, previewEl, errorEl, statusEl }) {
       el(
         'div',
         { class: 'flex h-full w-full flex-col items-center justify-center gap-1 text-slate-600' },
-        icon('utensils', 'size-6 text-green-700'),
+        icon('utensils', 'size-6 text-brand'),
         el('span', { class: 'text-[11px] font-medium', text: 'No picture' })
       )
     );

@@ -197,11 +197,11 @@ export function renderLineChart(
   const areaPoints = `${firstX},${baseY} ${linePoints} ${lastX},${baseY}`;
 
   svg.append(
-    svgEl('polygon', { points: areaPoints, class: 'fill-green-700/10' }),
+    svgEl('polygon', { points: areaPoints, class: 'fill-brand/10' }),
     svgEl('polyline', {
       points: linePoints,
       fill: 'none',
-      class: 'stroke-green-700',
+      class: 'stroke-brand',
       'stroke-width': '2.25',
       'stroke-linecap': 'round',
       'stroke-linejoin': 'round'
@@ -243,7 +243,7 @@ export function renderLineChart(
       cx: String(c.x),
       cy: String(c.y),
       r: isLast ? '4' : '3.5',
-      class: isLast ? 'fill-green-700 stroke-white cursor-pointer' : 'fill-white stroke-green-700 cursor-pointer',
+      class: isLast ? 'fill-brand stroke-white cursor-pointer' : 'fill-white stroke-brand cursor-pointer',
       'stroke-width': '2'
     });
     dot.dataset.baseStroke = '2';
@@ -328,8 +328,8 @@ export function renderBarChart(
       height: String(barH),
       rx: '4',
       class: isHighlight
-        ? 'fill-green-700 stroke-green-900 cursor-pointer'
-        : 'fill-green-200 stroke-green-700 cursor-pointer',
+        ? 'fill-brand stroke-green-900 cursor-pointer'
+        : 'fill-green-200 stroke-brand cursor-pointer',
       'stroke-width': '0'
     });
     rect.dataset.baseStroke = '0';

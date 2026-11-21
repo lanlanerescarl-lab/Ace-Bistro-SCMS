@@ -147,7 +147,7 @@ await load('#item-detail-card', async (card) => {
   const overviewBody = document.querySelector('#item-overview-body');
   if (overviewBody) {
     clear(overviewBody);
-    const fill = wellStocked ? 'fill-green-700' : low ? 'fill-amber-600' : 'fill-green-600';
+    const fill = wellStocked ? 'fill-brand' : low ? 'fill-amber-600' : 'fill-green-600';
     overviewBody.append(
       el(
         'div',

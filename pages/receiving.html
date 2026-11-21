@@ -1,0 +1,136 @@
+<!--
+  Purpose: Goods Receiving screen to record deliveries against open purchase orders and update the on-screen incoming figure.
+  Roles: admin procurement inventory
+  Script: ../assets/js/page-receiving.js
+  Query keys: id (optional po_id, digits only).
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>Goods Receiving · Ace Bistro SCM</title>
+  <link rel="icon" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-900" data-roles="admin procurement inventory">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white">Skip to main content</a>
+  <div id="shell"></div>
+
+  <main id="main" class="lg:pl-64 pt-16">
+    <div class="mx-auto max-w-[1360px] p-4 sm:p-6 lg:p-7 space-y-5">
+      <noscript>
+        <p class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">This app needs JavaScript.</p>
+      </noscript>
+
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-bold text-green-800">Goods Receiving</h1>
+          <p class="mt-0.5 text-sm text-slate-600">Inspect incoming supplier deliveries, record actual quantities received, and track open PO lines.</p>
+        </div>
+        <div id="receiving-top-actions" class="flex flex-wrap items-center gap-2.5"></div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-5 xl:grid-cols-3">
+        <!-- Left: Record Delivery Form -->
+        <section id="receiving-form-card" class="card" aria-labelledby="receiving-form-heading">
+          <h2 id="receiving-form-heading" class="text-base font-bold text-green-800">Record Delivery Receipt</h2>
+          <p class="mt-0.5 text-xs text-slate-600">Updates the on-screen incoming quantity for this session (nothing is persisted in prototype mode).</p>
+
+          <!-- Client-side checks are for convenience only; the real validation will be on the server. -->
+          <form id="receiving-form" novalidate class="mt-4 space-y-4">
+            <div>
+              <label for="rec-po-select" class="block text-sm font-medium text-slate-800">Open Purchase Order</label>
+              <select id="rec-po-select" name="po_id" required aria-describedby="rec-po-help" class="input mt-1"></select>
+              <p id="rec-po-help" class="mt-1 text-xs text-slate-600">Select an open purchase order awaiting delivery.</p>
+            </div>
+
+            <div>
+              <label for="rec-item-select" class="block text-sm font-medium text-slate-800">PO Line Item</label>
+              <select id="rec-item-select" name="po_item_id" required aria-describedby="rec-item-help" class="input mt-1"></select>
+              <p id="rec-item-help" class="mt-1 text-xs text-slate-600">Select the ordered ingredient line being received.</p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <!-- EXTRA (not in the proposal ERD): purchase_order_item.quantity_received -->
+                <label for="rec-qty-input" class="block text-sm font-medium text-slate-800">Quantity received</label>
+                <input
+                  id="rec-qty-input"
+                  name="quantity_received"
+                  type="number"
+                  step="0.1"
+                  min="0.1"
+                  max="10000"
+                  required
+                  autocomplete="off"
+                  placeholder="e.g. 10"
+                  class="input mt-1"
+                >
+              </div>
+
+              <div>
+                <!-- EXTRA (not in the proposal ERD): purchase_order_item.unit_cost_received -->
+                <label for="rec-cost-input" class="block text-sm font-medium text-slate-800">Actual unit cost (PHP)</label>
+                <input
+                  id="rec-cost-input"
+                  name="unit_cost_received"
+                  type="number"
+                  step="1"
+                  min="1"
+                  max="100000"
+                  required
+                  autocomplete="off"
+                  placeholder="e.g. 230"
+                  class="input mt-1"
+                >
+              </div>
+            </div>
+
+            <div>
+              <label for="rec-date-input" class="block text-sm font-medium text-slate-800">Received date</label>
+              <input id="rec-date-input" name="received_date" type="date" required class="input mt-1">
+            </div>
+
+            <div data-form-result class="hidden"></div>
+
+            <button id="rec-submit-btn" type="submit" class="btn-primary w-full">
+              <svg class="size-4 shrink-0" aria-hidden="true"><use href="../assets/icons.svg#i-package-check"/></svg>
+              <span>Confirm goods receipt</span>
+            </button>
+          </form>
+        </section>
+
+        <!-- Right: Pending Incoming Items Table -->
+        <section id="receiving-list-card" class="card xl:col-span-2" aria-labelledby="receiving-table-heading">
+          <h2 id="receiving-table-heading" class="text-base font-bold text-green-800">Incoming Deliveries on Open Purchase Orders</h2>
+          <p id="receiving-result-count" class="mt-0.5 text-xs text-slate-600" aria-live="polite"></p>
+
+          <div class="mt-4 overflow-x-auto rounded-lg" tabindex="0" role="region" aria-label="Incoming purchase order items">
+            <table class="data-table">
+              <caption class="sr-only">Incoming purchase order items awaiting receiving</caption>
+              <thead>
+                <tr>
+                  <th scope="col">PO Number</th>
+                  <th scope="col">Supplier</th>
+                  <th scope="col">Ingredient</th>
+                  <th scope="col">Ordered</th>
+                  <th scope="col">Received</th>
+                  <th scope="col">Remaining Incoming</th>
+                  <th scope="col">Expected</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="receiving-incoming-rows"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="../assets/js/shell.js"></script>
+  <script type="module" src="../assets/js/page-receiving.js"></script>
+</body>
+</html>

@@ -195,7 +195,7 @@ await load('#best-selling-card', async () => {
   const maxPortions = ranked[0].portions || 1;
   const topFour = ranked.slice(0, 4);
   const slowest = ranked.length > 4 ? ranked[ranked.length - 1] : null;
-  const barColors = ['fill-green-700', 'fill-green-600', 'fill-green-600', 'fill-green-400'];
+  const barColors = ['fill-brand', 'fill-green-600', 'fill-green-600', 'fill-green-400'];
 
   topFour.forEach((dish, idx) => {
     const pct = Math.round((dish.portions / maxPortions) * 100);

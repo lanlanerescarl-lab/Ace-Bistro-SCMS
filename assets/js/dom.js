@@ -96,7 +96,7 @@ export function badge(status, labelOverride = null) {
   );
 }
 
-export function bar(pct, fillClass = 'fill-green-700', heightClass = 'h-1.5') {
+export function bar(pct, fillClass = 'fill-brand', heightClass = 'h-1.5') {
   const num = Number(pct);
   const clamped = Number.isFinite(num) ? Math.max(0, Math.min(100, num)) : 0;
   return svgEl(

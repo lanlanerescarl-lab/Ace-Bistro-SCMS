@@ -1,0 +1,161 @@
+<!--
+  Purpose: Procurement workspace showing Suggested Purchase Quantities (from rules.js), links to POs and Receiving, and Create PO dialog.
+  Roles: admin procurement
+  Script: ../assets/js/page-procurement.js
+  Query keys: none.
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>Procurement · Ace Bistro SCM</title>
+  <link rel="icon" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-900" data-roles="admin procurement">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white">Skip to main content</a>
+  <div id="shell"></div>
+
+  <main id="main" class="lg:pl-64 pt-16">
+    <div class="mx-auto max-w-[1360px] p-4 sm:p-6 lg:p-7 space-y-5">
+      <noscript>
+        <p class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">This app needs JavaScript.</p>
+      </noscript>
+
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-bold text-green-800">Procurement</h1>
+          <p class="mt-0.5 text-sm text-slate-600">Suggested replenishment quantities based on 7-day forecast, safety stock, usable stock, and incoming orders.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <a href="purchase-orders.html" class="btn-secondary">
+            <svg class="size-4 shrink-0" aria-hidden="true"><use href="../assets/icons.svg#i-clipboard-list"/></svg>
+            <span>Purchase orders</span>
+          </a>
+          <a href="receiving.html" class="btn-secondary">
+            <svg class="size-4 shrink-0" aria-hidden="true"><use href="../assets/icons.svg#i-package-check"/></svg>
+            <span>Receiving</span>
+          </a>
+          <button id="open-create-po-btn" type="button" class="btn-primary">
+            <svg class="size-4 shrink-0" aria-hidden="true"><use href="../assets/icons.svg#i-plus"/></svg>
+            <span>Create purchase order</span>
+          </button>
+        </div>
+      </div>
+
+      <section id="procurement-list-card" class="card" aria-labelledby="procurement-table-heading">
+        <div>
+          <h2 id="procurement-table-heading" class="text-base font-bold text-green-800">Suggested Purchase Quantities</h2>
+          <p id="procurement-result-count" class="mt-0.5 text-xs text-slate-600" aria-live="polite"></p>
+        </div>
+
+        <div class="mt-4 overflow-x-auto rounded-lg" tabindex="0" role="region" aria-label="Suggested purchase quantities">
+          <table class="data-table">
+            <caption class="sr-only">Suggested purchase quantities and preferred suppliers</caption>
+            <thead>
+              <tr>
+                <th scope="col">Ingredient</th>
+                <th scope="col">Usable Stock</th>
+                <th scope="col">Incoming</th>
+                <th scope="col">7-Day Forecast + Safety</th>
+                <th scope="col">Suggested Quantity</th>
+                <th scope="col">Preferred Supplier</th>
+                <th scope="col">Est. Cost</th>
+                <th scope="col">Status</th>
+                <th scope="col">Action</th>
+              </tr>
+            </thead>
+            <tbody id="procurement-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <dialog id="create-po-dialog" class="m-auto w-full max-w-lg rounded-xl border border-slate-200 bg-white p-0 text-slate-900 shadow-xl backdrop:bg-slate-900/40" aria-labelledby="create-po-dialog-title">
+      <div class="p-6">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 id="create-po-dialog-title" class="text-lg font-bold text-slate-900">Create Purchase Order</h2>
+          <button type="button" data-dialog-close class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 cursor-pointer" aria-label="Close purchase order dialog">
+            <svg class="size-5" aria-hidden="true"><use href="../assets/icons.svg#i-x"/></svg>
+          </button>
+        </div>
+
+        <!-- Client-side checks are for convenience only; the real validation will be on the server. -->
+        <form id="create-po-form" novalidate class="mt-4 space-y-4">
+          <div>
+            <label for="po-supplier" class="block text-sm font-medium text-slate-800">Supplier</label>
+            <select id="po-supplier" name="supplier_id" required aria-describedby="po-supplier-help" class="input mt-1"></select>
+            <p id="po-supplier-help" class="mt-1 text-xs text-slate-600">Select the approved supplier for this order.</p>
+          </div>
+
+          <div>
+            <label for="po-ingredient" class="block text-sm font-medium text-slate-800">Ingredient</label>
+            <select id="po-ingredient" name="ingredient_id" required aria-describedby="po-ingredient-help" class="input mt-1"></select>
+            <p id="po-ingredient-help" class="mt-1 text-xs text-slate-600">Select the ingredient to order.</p>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label for="po-quantity" class="block text-sm font-medium text-slate-800">Order quantity</label>
+              <input
+                id="po-quantity"
+                name="quantity"
+                type="number"
+                step="0.1"
+                min="0.1"
+                max="10000"
+                required
+                autocomplete="off"
+                placeholder="e.g. 12"
+                class="input mt-1"
+              >
+            </div>
+
+            <div>
+              <label for="po-unit-cost" class="block text-sm font-medium text-slate-800">Unit cost (PHP)</label>
+              <input
+                id="po-unit-cost"
+                name="unit_cost"
+                type="number"
+                step="1"
+                min="1"
+                max="100000"
+                required
+                autocomplete="off"
+                placeholder="e.g. 210"
+                class="input mt-1"
+              >
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label for="po-order-date" class="block text-sm font-medium text-slate-800">Order date</label>
+              <input id="po-order-date" name="order_date" type="date" required class="input mt-1">
+            </div>
+
+            <div>
+              <!-- EXTRA (not in the proposal ERD): purchase_order.expected_delivery -->
+              <label for="po-expected-date" class="block text-sm font-medium text-slate-800">Expected delivery</label>
+              <input id="po-expected-date" name="expected_delivery" type="date" required class="input mt-1">
+            </div>
+          </div>
+
+          <div data-form-result class="hidden"></div>
+          <div id="po-created-link-wrap" class="hidden"></div>
+
+          <div class="flex flex-wrap justify-end gap-2.5 border-t border-slate-100 pt-4">
+            <button type="button" data-dialog-close class="btn-secondary">Cancel</button>
+            <button id="po-submit-btn" type="submit" class="btn-primary">Submit purchase order</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+  </main>
+
+  <script type="module" src="../assets/js/shell.js"></script>
+  <script type="module" src="../assets/js/page-procurement.js"></script>
+</body>
+</html>

@@ -56,7 +56,7 @@ function renderAlertsBody(container, ingredients, inventory, roleMeta) {
         'div',
         { class: 'mb-2 flex items-center justify-between' },
         el('p', { class: 'text-xs font-semibold uppercase tracking-wide text-slate-600', text: `Low-Stock (${lowItems.length})` }),
-        el('a', { href: 'inventory.html?status=low', class: 'text-xs font-semibold text-green-700 hover:underline', text: 'View all' })
+        el('a', { href: 'inventory.html?status=low', class: 'text-xs font-semibold text-brand hover:underline', text: 'View all' })
       )
     );
     if (lowItems.length === 0) {
@@ -96,7 +96,7 @@ function renderAlertsBody(container, ingredients, inventory, roleMeta) {
         'div',
         { class: 'mb-2 flex items-center justify-between' },
         el('p', { class: 'text-xs font-semibold uppercase tracking-wide text-slate-600', text: `Near-Expiry (${nearItems.length})` }),
-        el('a', { href: 'inventory.html?status=near', class: 'text-xs font-semibold text-green-700 hover:underline', text: 'View all' })
+        el('a', { href: 'inventory.html?status=near', class: 'text-xs font-semibold text-brand hover:underline', text: 'View all' })
       )
     );
     if (nearItems.length === 0) {
@@ -154,7 +154,7 @@ export async function initShell() {
   const brandLink = el(
     'a',
     { href: roleMeta.home, class: 'flex items-center gap-3 rounded-lg py-1 pr-2' },
-    el('span', { class: 'flex size-9 items-center justify-center rounded-xl bg-green-700 text-sm font-bold text-white', 'aria-hidden': 'true', text: 'ab' }),
+    el('span', { class: 'flex size-9 items-center justify-center rounded-xl bg-brand text-sm font-bold text-white', 'aria-hidden': 'true', text: 'ab' }),
     el(
       'span',
       { class: 'block' },
@@ -237,7 +237,7 @@ export async function initShell() {
     'a',
     {
       href: 'login.html',
-      class: 'inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-2 text-xs font-semibold text-green-800 hover:bg-slate-100 hover:text-green-900'
+      class: 'inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-2 text-xs font-semibold text-brand hover:bg-slate-100 hover:text-green-900'
     },
     'Log out'
   );
@@ -266,7 +266,7 @@ export async function initShell() {
     const linkAttrs = {
       href: item.href,
       class: isCurrent
-        ? 'flex min-h-11 items-center gap-3 rounded-lg bg-green-100 px-3 py-2.5 text-sm font-semibold text-green-900'
+        ? 'flex min-h-11 items-center gap-3 rounded-lg bg-green-100 px-3 py-2.5 text-sm font-semibold text-brand'
         : 'flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900'
     };
     if (isCurrent) {
