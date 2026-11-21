@@ -25,18 +25,14 @@ const costInput = document.querySelector('#po-unit-cost');
 const orderDateInput = document.querySelector('#po-order-date');
 const expDateInput = document.querySelector('#po-expected-date');
 const submitBtn = document.querySelector('#po-submit-btn');
-const createdLinkWrap = document.querySelector('#po-created-link-wrap');
 const formResultBox = formEl ? formEl.querySelector('[data-form-result]') : null;
 
 if (orderDateInput) orderDateInput.value = today;
 if (expDateInput) expDateInput.value = addDays(today, 2);
 
-let latestPoId = null;
-
 function openCreatePoDialog(prefill = null, openerEl = null) {
   clearFieldErrors(formEl);
   if (formResultBox) formResultBox.classList.add('hidden');
-  if (createdLinkWrap) createdLinkWrap.classList.add('hidden');
 
   if (prefill) {
     if (supSelect && prefill.supplier_id) supSelect.value = String(prefill.supplier_id);
@@ -53,28 +49,7 @@ if (openBtn) {
 
 wireForm(formEl, {
   resource: 'purchaseOrders',
-  method: 'POST',
-  onSuccess: () => {
-    if (createdLinkWrap && latestPoId) {
-      clear(createdLinkWrap);
-      createdLinkWrap.classList.remove('hidden');
-      createdLinkWrap.appendChild(
-        el(
-          'p',
-          { class: 'text-xs text-slate-700' },
-          'View sample purchase order: ',
-          el(
-            'a',
-            {
-              href: `purchase-order-detail.html?id=${encodeURIComponent(String(latestPoId))}`,
-              class: 'font-semibold text-brand underline hover:text-green-800'
-            },
-            `Open PO-${latestPoId} Detail →`
-          )
-        )
-      );
-    }
-  }
+  method: 'POST'
 });
 
 function populateDialogSelects(suppliers, ingredients) {
@@ -129,11 +104,6 @@ await load('#procurement-list-card', async () => {
     ]);
 
   populateDialogSelects(suppliers, ingredients);
-
-  if (purchaseOrders.length > 0) {
-    const sorted = [...purchaseOrders].sort((a, b) => b.po_id - a.po_id);
-    latestPoId = sorted[0].po_id;
-  }
 
   const supMap = new Map(suppliers.map((s) => [s.supplier_id, s]));
   const lowestQuoteByIng = new Map();

@@ -299,13 +299,15 @@ export function renderBarChart(
   }
 
   const maxVal = Math.max(...points.map((p) => Number(p.value) || 0), 1);
-  const width = 320;
-  const height = 110;
-  const padTop = 8;
-  const padBottom = 22;
+  const maxLabelLen = Math.max(...points.map((p) => String(p.label || '').length), 1);
+  const isWideLabels = maxLabelLen > 3;
+  const width = isWideLabels ? 580 : 320;
+  const height = isWideLabels ? 140 : 110;
+  const padTop = 10;
+  const padBottom = 26;
   const plotH = height - padTop - padBottom;
   const slotW = width / points.length;
-  const barW = Math.min(28, Math.max(14, Math.floor(slotW * 0.56)));
+  const barW = Math.min(isWideLabels ? 44 : 28, Math.max(14, Math.floor(slotW * 0.52)));
 
   const svg = svgEl('svg', {
     viewBox: `0 0 ${width} ${height}`,
