@@ -36,14 +36,14 @@ export function renderRows(
     return;
   }
 
-  for (const row of rows) {
+  rows.forEach((row, idx) => {
     const tr = el('tr', { class: 'hover:bg-slate-50/80 transition-colors' });
     for (const col of columns) {
       const renderFn = typeof col === 'function' ? col : col.cell;
       const cellClass = typeof col === 'object' && col.class ? col.class : '';
-      const content = typeof renderFn === 'function' ? renderFn(row) : '';
+      const content = typeof renderFn === 'function' ? renderFn(row, idx) : '';
       tr.appendChild(el('td', cellClass ? { class: cellClass } : null, content));
     }
     tbody.appendChild(tr);
-  }
+  });
 }

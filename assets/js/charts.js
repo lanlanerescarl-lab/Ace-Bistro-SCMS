@@ -299,19 +299,23 @@ export function renderBarChart(
   }
 
   const maxVal = Math.max(...points.map((p) => Number(p.value) || 0), 1);
-  const maxLabelLen = Math.max(...points.map((p) => String(p.label || '').length), 1);
-  const isWideLabels = maxLabelLen > 3;
-  const width = isWideLabels ? 580 : 320;
-  const height = isWideLabels ? 140 : 110;
-  const padTop = 10;
-  const padBottom = 26;
+  const isManyPoints = points.length > 8;
+  const width = isManyPoints ? points.length * 44 : 360;
+  const height = 96;
+  const padTop = 8;
+  const padBottom = 4;
   const plotH = height - padTop - padBottom;
   const slotW = width / points.length;
-  const barW = Math.min(isWideLabels ? 44 : 28, Math.max(14, Math.floor(slotW * 0.52)));
+  const barW = Math.min(28, Math.max(12, Math.floor(slotW * 0.52)));
 
   const svg = svgEl('svg', {
     viewBox: `0 0 ${width} ${height}`,
     class: `w-full ${heightClass} select-none overflow-visible`,
+    'aria-hidden': 'true'
+  });
+
+  const labelsRow = el('div', {
+    class: 'mt-1.5 flex items-start',
     'aria-hidden': 'true'
   });
 
@@ -336,18 +340,13 @@ export function renderBarChart(
     });
     rect.dataset.baseStroke = '0';
 
-    const labelText = svgEl(
-      'text',
-      {
-        x: String(Math.round(x + barW / 2)),
-        y: String(height - 5),
-        'text-anchor': 'middle',
-        class: 'fill-slate-600 text-[11px]'
-      },
-      String(pt.label)
+    svg.appendChild(rect);
+    labelsRow.appendChild(
+      el('span', {
+        class: 'flex-1 px-0.5 text-center text-[11px] leading-tight text-slate-600 break-words',
+        text: String(pt.label)
+      })
     );
-
-    svg.append(rect, labelText);
     hitNodes.push(rect);
   });
 
@@ -360,7 +359,8 @@ export function renderBarChart(
       'aria-describedby': tableId,
       class: 'rounded-lg focus:outline-none'
     },
-    svg
+    svg,
+    labelsRow
   );
 
   attachChartKeyboardAndPointer(wrapper, hitNodes, points, formatValue);
