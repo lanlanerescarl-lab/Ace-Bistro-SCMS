@@ -103,11 +103,11 @@ await load('#sales-trend-card', async () => {
     btnDaily.setAttribute('aria-pressed', isDaily ? 'true' : 'false');
     btnMonthly.setAttribute('aria-pressed', isDaily ? 'false' : 'true');
     btnDaily.className = isDaily
-      ? 'min-h-9 rounded-md bg-white px-3.5 py-1 text-xs font-semibold text-slate-900 shadow-2xs cursor-pointer'
-      : 'min-h-9 rounded-md px-3.5 py-1 text-xs font-medium text-slate-700 hover:text-slate-900 cursor-pointer';
+      ? 'min-h-11 rounded-md bg-white px-3.5 py-1 text-xs font-semibold text-slate-900 shadow-2xs cursor-pointer'
+      : 'min-h-11 rounded-md px-3.5 py-1 text-xs font-medium text-slate-700 hover:text-slate-900 cursor-pointer';
     btnMonthly.className = !isDaily
-      ? 'min-h-9 rounded-md bg-white px-3.5 py-1 text-xs font-semibold text-slate-900 shadow-2xs cursor-pointer'
-      : 'min-h-9 rounded-md px-3.5 py-1 text-xs font-medium text-slate-700 hover:text-slate-900 cursor-pointer';
+      ? 'min-h-11 rounded-md bg-white px-3.5 py-1 text-xs font-semibold text-slate-900 shadow-2xs cursor-pointer'
+      : 'min-h-11 rounded-md px-3.5 py-1 text-xs font-medium text-slate-700 hover:text-slate-900 cursor-pointer';
   }
 
   function drawDaily() {
@@ -195,7 +195,8 @@ await load('#best-selling-card', async () => {
   const maxPortions = ranked[0].portions || 1;
   const topFour = ranked.slice(0, 4);
   const slowest = ranked.length > 4 ? ranked[ranked.length - 1] : null;
-  const barColors = ['fill-brand', 'fill-green-600', 'fill-green-600', 'fill-green-400'];
+  // Every bar is at least 3:1 against its track and the white card (WCAG 1.4.11); the number beside it carries the value.
+  const barColors = ['fill-brand', 'fill-brand', 'fill-brand', 'fill-brand'];
 
   topFour.forEach((dish, idx) => {
     const pct = Math.round((dish.portions / maxPortions) * 100);
@@ -209,7 +210,7 @@ await load('#best-selling-card', async () => {
           el('span', { class: 'font-semibold text-slate-900', text: dish.name }),
           el('span', { class: 'font-medium text-slate-700', text: String(dish.portions) })
         ),
-        bar(pct, barColors[idx] || 'fill-green-600')
+        bar(pct, barColors[idx] || 'fill-brand')
       )
     );
   });
@@ -226,7 +227,7 @@ await load('#best-selling-card', async () => {
           el('span', { class: 'font-semibold text-amber-800', text: `${slowest.name} · Slow-moving` }),
           el('span', { class: 'font-medium text-slate-700', text: String(slowest.portions) })
         ),
-        bar(pct, 'fill-amber-500')
+        bar(pct, 'fill-amber-700')
       )
     );
   }

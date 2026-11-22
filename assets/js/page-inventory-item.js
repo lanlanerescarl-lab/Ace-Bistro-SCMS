@@ -147,7 +147,7 @@ await load('#item-detail-card', async (card) => {
   const overviewBody = document.querySelector('#item-overview-body');
   if (overviewBody) {
     clear(overviewBody);
-    const fill = wellStocked ? 'fill-brand' : low ? 'fill-amber-600' : 'fill-green-600';
+    const fill = low ? 'fill-amber-700' : 'fill-brand'; // both >= 3:1 on the track; the text beside the bar states the level
     overviewBody.append(
       el(
         'div',

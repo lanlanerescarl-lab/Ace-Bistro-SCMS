@@ -216,8 +216,8 @@ await load('#report-view-card', async (card) => {
             id: `report-trend-btn-${v.id}`,
             'aria-pressed': idx === 0 ? 'true' : 'false',
             class: idx === 0
-              ? 'min-h-9 rounded-md bg-white px-3 py-1 text-xs font-semibold text-slate-900 shadow-2xs cursor-pointer'
-              : 'min-h-9 rounded-md px-3 py-1 text-xs font-medium text-slate-700 hover:text-slate-900 cursor-pointer'
+              ? 'min-h-11 rounded-md bg-white px-3 py-1 text-xs font-semibold text-slate-900 shadow-2xs cursor-pointer'
+              : 'min-h-11 rounded-md px-3 py-1 text-xs font-medium text-slate-700 hover:text-slate-900 cursor-pointer'
           },
           v.label
         );
@@ -226,8 +226,8 @@ await load('#report-view-card', async (card) => {
             const active = bIdx === idx;
             b.setAttribute('aria-pressed', active ? 'true' : 'false');
             b.className = active
-              ? 'min-h-9 rounded-md bg-white px-3 py-1 text-xs font-semibold text-slate-900 shadow-2xs cursor-pointer'
-              : 'min-h-9 rounded-md px-3 py-1 text-xs font-medium text-slate-700 hover:text-slate-900 cursor-pointer';
+              ? 'min-h-11 rounded-md bg-white px-3 py-1 text-xs font-semibold text-slate-900 shadow-2xs cursor-pointer'
+              : 'min-h-11 rounded-md px-3 py-1 text-xs font-medium text-slate-700 hover:text-slate-900 cursor-pointer';
           });
           drawChartView(v.points, v.yMaxOverride);
         });

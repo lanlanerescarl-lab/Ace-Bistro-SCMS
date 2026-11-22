@@ -323,8 +323,8 @@ export function renderBarChart(
       height: String(barH),
       rx: '4',
       class: isHighlight
-        ? 'fill-brand stroke-green-900 cursor-pointer'
-        : 'fill-green-200 stroke-brand cursor-pointer',
+        ? 'fill-green-900 stroke-green-500 cursor-pointer'
+        : 'fill-green-600 stroke-green-900 cursor-pointer',
       'stroke-width': '0'
     });
     rect.dataset.baseStroke = '0';

@@ -38,7 +38,8 @@
 
       <div id="login-reason-notice" class="mb-4 hidden rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="status"></div>
       <div id="login-lock-notice" class="mb-4 hidden rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">
-        <p class="font-semibold">Too many attempts. Try again in <span id="login-lock-seconds" aria-hidden="true">30</span> seconds.</p>
+        <!-- The sentence is aria-hidden: the status line below announces it once, with the number. -->
+        <p class="font-semibold" aria-hidden="true">Too many attempts. Try again in <span id="login-lock-seconds">30</span> seconds.</p>
       </div>
       <p id="login-lock-sr" class="sr-only" role="status" aria-live="polite"></p>
 

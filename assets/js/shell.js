@@ -174,12 +174,13 @@ export async function initShell() {
     {
       id: 'alerts-toggle-btn',
       type: 'button',
-      class: 'inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-50 cursor-pointer',
+      class: 'inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-50 cursor-pointer sm:px-3.5',
       'aria-expanded': 'false',
       'aria-controls': 'alerts-popover'
     },
     icon('bell', 'size-4 text-slate-700'),
-    el('span', { text: 'Alerts' }),
+    // Label is visually hidden below 640 px so the top bar fits at 390 px; it stays in the accessibility tree.
+    el('span', { class: 'sr-only sm:not-sr-only', text: 'Alerts' }),
     alertCountEl
   );
 

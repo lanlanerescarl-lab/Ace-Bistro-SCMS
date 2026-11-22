@@ -180,11 +180,8 @@ async function loadInventoryCard() {
       {
         class: 'w-36',
         cell: (r) => {
-          const fill = r.wellStocked
-            ? 'fill-brand'
-            : r.isLow
-            ? 'fill-amber-600'
-            : 'fill-green-600';
+          // Both fills are >= 3:1 on the track; the text under the bar states the level.
+          const fill = r.isLow ? 'fill-amber-700' : 'fill-brand';
           return el(
             'div',
             { class: 'space-y-1' },
