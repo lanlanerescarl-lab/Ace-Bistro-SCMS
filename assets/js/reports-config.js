@@ -444,6 +444,9 @@ export const REPORTS = [
     calendarFormat: (v) => formatPeso(v),
     emptyMessage: 'No daily sales recorded yet.',
     buildData(data) {
+      const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const fmtMShort = (ym) => (/^\d{4}-\d{2}$/.test(ym) ? MONTHS_SHORT[Number(ym.split('-')[1]) - 1] : ym);
+      const fmtMLong = (ym) => (/^\d{4}-\d{2}$/.test(ym) ? `${MONTHS_SHORT[Number(ym.split('-')[1]) - 1]} ${ym.slice(0, 4)}` : ym);
       const rows = [...data.daily]
         .sort((a, b) => String(b.date).localeCompare(String(a.date)))
         .map((d) => ({
@@ -451,18 +454,28 @@ export const REPORTS = [
           avgOrder: d.orders > 0 ? Math.round(d.sales / d.orders) : 0
         }));
       const recent7 = data.daily.slice(-7);
+      const dailyPoints = recent7.map((d) => ({
+        label: formatShortDate(d.date),
+        tooltipLabel: formatDayAria(d.date),
+        value: d.sales
+      }));
+      const monthlyPoints = (data.monthly || []).map((m) => ({
+        label: fmtMShort(m.month),
+        tooltipLabel: fmtMLong(m.month),
+        value: m.sales
+      }));
       return {
         rows,
         chart: {
           type: 'line',
-          title: 'Daily Sales Revenue Trend (Last 7 Days)',
-          points: recent7.map((d) => ({
-            label: formatShortDate(d.date),
-            tooltipLabel: formatDayAria(d.date),
-            value: d.sales
-          })),
+          title: 'Daily and Monthly Sales Revenue Trend',
+          points: dailyPoints,
           formatValue: (v) => formatPeso(v),
-          yMaxOverride: 15000
+          yMaxOverride: 15000,
+          views: [
+            { id: 'daily', label: 'Daily', points: dailyPoints, yMaxOverride: 15000 },
+            { id: 'monthly', label: 'Monthly', points: monthlyPoints, yMaxOverride: 360000 }
+          ]
         }
       };
     },

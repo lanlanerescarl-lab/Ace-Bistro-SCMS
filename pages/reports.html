@@ -58,7 +58,10 @@
           <div id="report-body-content" class="mt-5 space-y-6">
             <div id="report-top-grid" class="grid grid-cols-1 gap-5 xl:grid-cols-5">
               <div id="report-chart-wrap" class="xl:col-span-3">
-                <h3 id="report-chart-title" class="text-sm font-bold text-green-800">Chart</h3>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 id="report-chart-title" class="text-sm font-bold text-green-800">Chart</h3>
+                  <div id="report-chart-toggles" class="hidden inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5" role="group" aria-label="Chart period"></div>
+                </div>
                 <div id="report-chart-box" class="mt-3"></div>
               </div>
 

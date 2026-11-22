@@ -107,6 +107,7 @@ await load('#report-view-card', async (card) => {
     purchaseOrderItems,
     menuItems,
     daily,
+    monthly,
     portionsToday
   ] = await Promise.all([
     list('ingredients'),
@@ -118,6 +119,7 @@ await load('#report-view-card', async (card) => {
     list('purchaseOrderItems'),
     list('menuItems'),
     list('daily'),
+    list('monthly'),
     list('portionsToday')
   ]);
 
@@ -127,6 +129,7 @@ await load('#report-view-card', async (card) => {
   const topGridEl = document.querySelector('#report-top-grid');
   const chartWrapEl = document.querySelector('#report-chart-wrap');
   const chartTitleEl = document.querySelector('#report-chart-title');
+  const chartTogglesEl = document.querySelector('#report-chart-toggles');
   const chartBoxEl = document.querySelector('#report-chart-box');
   const calSectionEl = document.querySelector('#report-calendar-section');
   const calBoxEl = document.querySelector('#report-calendar-box');
@@ -171,6 +174,7 @@ await load('#report-view-card', async (card) => {
     purchaseOrderItems,
     menuItems,
     daily,
+    monthly,
     portionsToday
   });
 
@@ -178,24 +182,65 @@ await load('#report-view-card', async (card) => {
     chartTitleEl.textContent = built.chart.title;
   }
 
-  // Data array feeding chart: built.chart.points from activeReport.buildData()
-  if (built.chart && built.chart.type === 'line') {
-    renderLineChart(chartBoxEl, built.chart.points, {
-      ariaLabel: built.chart.title,
-      labelHeader: 'Period',
-      valueHeader: activeReport.title,
-      formatValue: built.chart.formatValue,
-      formatYAxis: built.chart.formatYAxis || null,
-      yMaxOverride: built.chart.yMaxOverride || null
-    });
-  } else if (built.chart) {
-    renderBarChart(chartBoxEl, built.chart.points, {
-      ariaLabel: built.chart.title,
-      labelHeader: 'Item',
-      valueHeader: activeReport.title,
-      formatValue: built.chart.formatValue,
-      heightClass: 'h-44'
-    });
+  function drawChartView(points, yMax) {
+    // Data array feeding chart: built.chart.points from activeReport.buildData()
+    if (built.chart && built.chart.type === 'line') {
+      renderLineChart(chartBoxEl, points, {
+        ariaLabel: built.chart.title,
+        labelHeader: 'Period',
+        valueHeader: activeReport.title,
+        formatValue: built.chart.formatValue,
+        formatYAxis: built.chart.formatYAxis || null,
+        yMaxOverride: yMax || null
+      });
+    } else if (built.chart) {
+      renderBarChart(chartBoxEl, points, {
+        ariaLabel: built.chart.title,
+        labelHeader: 'Item',
+        valueHeader: activeReport.title,
+        formatValue: built.chart.formatValue,
+        heightClass: 'h-44'
+      });
+    }
+  }
+
+  if (chartTogglesEl) {
+    clear(chartTogglesEl);
+    if (built.chart && Array.isArray(built.chart.views) && built.chart.views.length > 1) {
+      chartTogglesEl.classList.remove('hidden');
+      const viewBtns = built.chart.views.map((v, idx) => {
+        const btn = el(
+          'button',
+          {
+            type: 'button',
+            id: `report-trend-btn-${v.id}`,
+            'aria-pressed': idx === 0 ? 'true' : 'false',
+            class: idx === 0
+              ? 'min-h-9 rounded-md bg-white px-3 py-1 text-xs font-semibold text-slate-900 shadow-2xs cursor-pointer'
+              : 'min-h-9 rounded-md px-3 py-1 text-xs font-medium text-slate-700 hover:text-slate-900 cursor-pointer'
+          },
+          v.label
+        );
+        btn.addEventListener('click', () => {
+          viewBtns.forEach((b, bIdx) => {
+            const active = bIdx === idx;
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            b.className = active
+              ? 'min-h-9 rounded-md bg-white px-3 py-1 text-xs font-semibold text-slate-900 shadow-2xs cursor-pointer'
+              : 'min-h-9 rounded-md px-3 py-1 text-xs font-medium text-slate-700 hover:text-slate-900 cursor-pointer';
+          });
+          drawChartView(v.points, v.yMaxOverride);
+        });
+        return btn;
+      });
+      chartTogglesEl.append(...viewBtns);
+    } else {
+      chartTogglesEl.classList.add('hidden');
+    }
+  }
+
+  if (built.chart) {
+    drawChartView(built.chart.points, built.chart.yMaxOverride);
   }
 
   if (theadRowEl) {

@@ -1,0 +1,205 @@
+<!--
+  Purpose: User Management screen with staff accounts table, Refresh button, Add/Edit user dialog (no password field), and role access matrix built from config.js.
+  Roles: admin
+  Script: ../assets/js/page-users.js
+  Query keys: status (all | active | inactive).
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>User Management · Ace Bistro SCM</title>
+  <link rel="icon" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-900" data-roles="admin">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white">Skip to main content</a>
+  <div id="shell"></div>
+
+  <main id="main" class="lg:pl-64 pt-16">
+    <div class="mx-auto max-w-[1360px] p-4 sm:p-6 lg:p-7 space-y-5">
+      <noscript>
+        <p class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">This app needs JavaScript.</p>
+      </noscript>
+
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-bold text-green-800">User Management</h1>
+          <p class="mt-0.5 text-sm text-slate-600">Staff accounts, role assignments, and module access permissions.</p>
+        </div>
+        <button id="open-add-user-btn" type="button" class="btn-primary">
+          <svg class="size-4 shrink-0" aria-hidden="true"><use href="../assets/icons.svg#i-plus"/></svg>
+          <span>Add staff account</span>
+        </button>
+      </div>
+
+      <!-- Cosmetic role security notice -->
+      <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900" role="note">
+        <p class="font-semibold">Security scope note: role hiding is cosmetic only</p>
+        <p class="mt-0.5">
+          Hiding navigation items, edit buttons, and pages by role in the front end is for UI demonstration only; a real server must enforce this on every route and API request.
+        </p>
+      </div>
+
+      <!-- Staff Accounts Table -->
+      <section id="users-list-card" class="card" aria-labelledby="users-table-heading">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="users-table-heading" class="text-base font-bold text-green-800">Staff Accounts</h2>
+            <p id="users-result-count" class="mt-0.5 text-xs text-slate-600" aria-live="polite"></p>
+          </div>
+
+          <div class="flex flex-wrap items-end gap-3">
+            <div class="w-full sm:w-60">
+              <label for="users-search" class="block text-xs font-medium text-slate-700">Search account</label>
+              <input
+                id="users-search"
+                type="search"
+                maxlength="60"
+                autocomplete="off"
+                placeholder="Name, username, or role…"
+                class="input mt-1"
+              >
+            </div>
+
+            <div class="w-full sm:w-48">
+              <label for="users-status-filter" class="block text-xs font-medium text-slate-700">Account status</label>
+              <select id="users-status-filter" class="input mt-1">
+                <option value="all">All accounts</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+
+            <button id="users-refresh-btn" type="button" class="btn-secondary">
+              <svg class="size-4 shrink-0" aria-hidden="true"><use href="../assets/icons.svg#i-refresh-cw"/></svg>
+              <span>Refresh</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-4 overflow-x-auto rounded-lg" tabindex="0" role="region" aria-label="Staff accounts list">
+          <table class="data-table">
+            <caption class="sr-only">Staff user accounts</caption>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Username</th>
+                <th scope="col">Assigned Role</th>
+                <th scope="col">Created</th>
+                <th scope="col">Status</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="users-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Role Access Matrix (built dynamically from config.js ROLES and NAV_ITEMS) -->
+      <section id="role-access-card" class="card" aria-labelledby="role-access-heading">
+        <div>
+          <h2 id="role-access-heading" class="text-base font-bold text-green-800">Role Access Matrix</h2>
+          <p class="mt-0.5 text-xs text-slate-600">
+            Generated directly from <code>NAV_ITEMS</code> and <code>ROLES</code> in <code>assets/js/config.js</code>. Each module links to its page.
+          </p>
+        </div>
+
+        <div class="mt-4 overflow-x-auto rounded-lg" tabindex="0" role="region" aria-label="Role access permissions table">
+          <table class="data-table">
+            <caption class="sr-only">Module access by staff role</caption>
+            <thead>
+              <tr id="role-matrix-head"></tr>
+            </thead>
+            <tbody id="role-matrix-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- Add / Edit Staff Account Dialog (no password field) -->
+    <dialog id="user-dialog" class="m-auto w-full max-w-lg rounded-xl border border-slate-200 bg-white p-0 text-slate-900 shadow-xl backdrop:bg-slate-900/40" aria-labelledby="user-dialog-title">
+      <div class="p-6">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 id="user-dialog-title" class="text-lg font-bold text-slate-900">Add Staff Account</h2>
+          <button type="button" data-dialog-close class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 cursor-pointer" aria-label="Close staff account dialog">
+            <svg class="size-5" aria-hidden="true"><use href="../assets/icons.svg#i-x"/></svg>
+          </button>
+        </div>
+
+        <!-- Client-side checks are for convenience only; the real validation will be on the server. -->
+        <form id="user-form" novalidate class="mt-4 space-y-4">
+          <input id="user-id-input" name="user_id" type="hidden">
+
+          <div>
+            <label for="user-name-input" class="block text-sm font-medium text-slate-800">Full name</label>
+            <input
+              id="user-name-input"
+              name="name"
+              type="text"
+              autocomplete="off"
+              maxlength="80"
+              pattern="[A-Za-z0-9Ññ& \(\)\/.,'\-]{2,80}"
+              required
+              aria-describedby="user-name-help"
+              placeholder="Enter staff full name"
+              class="input mt-1"
+            >
+            <p id="user-name-help" class="mt-1 text-xs text-slate-600">2 to 80 letters, digits, spaces, or standard punctuation.</p>
+          </div>
+
+          <div>
+            <label for="user-username-input" class="block text-sm font-medium text-slate-800">Username</label>
+            <input
+              id="user-username-input"
+              name="username"
+              type="text"
+              autocomplete="off"
+              maxlength="40"
+              pattern="[A-Za-z0-9._\-]{3,40}"
+              required
+              aria-describedby="user-username-help"
+              placeholder="e.g. areyes"
+              class="input mt-1"
+            >
+            <p id="user-username-help" class="mt-1 text-xs text-slate-600">3 to 40 letters, digits, dots, underscores, or hyphens.</p>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label for="user-role-select" class="block text-sm font-medium text-slate-800">Role</label>
+              <select id="user-role-select" name="role" required class="input mt-1"></select>
+            </div>
+
+            <div>
+              <!-- EXTRA (not in the proposal ERD): user_account.is_active -->
+              <label for="user-active-select" class="block text-sm font-medium text-slate-800">Account status</label>
+              <select id="user-active-select" name="is_active" required class="input mt-1">
+                <option value="true">Active</option>
+                <option value="false">Inactive</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
+            <p class="font-semibold text-slate-800">Password handling</p>
+            <p class="mt-0.5">The initial password is set by the server.</p>
+          </div>
+
+          <div data-form-result class="hidden"></div>
+
+          <div class="flex flex-wrap justify-end gap-2.5 border-t border-slate-100 pt-4">
+            <button type="button" data-dialog-close class="btn-secondary">Cancel</button>
+            <button id="user-submit-btn" type="submit" class="btn-primary">Save account</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+  </main>
+
+  <script type="module" src="../assets/js/shell.js"></script>
+  <script type="module" src="../assets/js/page-users.js"></script>
+</body>
+</html>

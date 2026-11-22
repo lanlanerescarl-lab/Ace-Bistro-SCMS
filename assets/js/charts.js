@@ -299,23 +299,13 @@ export function renderBarChart(
   }
 
   const maxVal = Math.max(...points.map((p) => Number(p.value) || 0), 1);
-  const isManyPoints = points.length > 8;
-  const width = isManyPoints ? points.length * 44 : 360;
   const height = 96;
   const padTop = 8;
   const padBottom = 4;
   const plotH = height - padTop - padBottom;
-  const slotW = width / points.length;
-  const barW = Math.min(28, Math.max(12, Math.floor(slotW * 0.52)));
 
-  const svg = svgEl('svg', {
-    viewBox: `0 0 ${width} ${height}`,
-    class: `w-full ${heightClass} select-none overflow-visible`,
-    'aria-hidden': 'true'
-  });
-
-  const labelsRow = el('div', {
-    class: 'mt-1.5 flex items-start',
+  const columnsRow = el('div', {
+    class: 'flex items-end gap-1.5',
     'aria-hidden': 'true'
   });
 
@@ -323,14 +313,13 @@ export function renderBarChart(
   points.forEach((pt, idx) => {
     const val = Math.max(0, Number(pt.value) || 0);
     const barH = val > 0 ? Math.max(6, Math.round((val / maxVal) * plotH)) : 2;
-    const x = Math.round(idx * slotW + (slotW - barW) / 2);
     const y = padTop + plotH - barH;
     const isHighlight = Boolean(pt.highlight) || idx === points.length - 1;
 
     const rect = svgEl('rect', {
-      x: String(x),
+      x: '8',
       y: String(y),
-      width: String(barW),
+      width: '24',
       height: String(barH),
       rx: '4',
       class: isHighlight
@@ -340,13 +329,27 @@ export function renderBarChart(
     });
     rect.dataset.baseStroke = '0';
 
-    svg.appendChild(rect);
-    labelsRow.appendChild(
+    const colSvg = svgEl(
+      'svg',
+      {
+        viewBox: `0 0 40 ${height}`,
+        class: `w-full ${heightClass} select-none overflow-visible`,
+        'aria-hidden': 'true'
+      },
+      rect
+    );
+
+    const colEl = el(
+      'div',
+      { class: 'flex-1 basis-0 min-w-0 flex flex-col items-center' },
+      colSvg,
       el('span', {
-        class: 'flex-1 px-0.5 text-center text-[11px] leading-tight text-slate-600 break-words',
+        class: 'mt-1.5 block w-full px-0.5 text-center text-[11px] leading-tight text-slate-600 break-words',
         text: String(pt.label)
       })
     );
+
+    columnsRow.appendChild(colEl);
     hitNodes.push(rect);
   });
 
@@ -359,8 +362,7 @@ export function renderBarChart(
       'aria-describedby': tableId,
       class: 'rounded-lg focus:outline-none'
     },
-    svg,
-    labelsRow
+    columnsRow
   );
 
   attachChartKeyboardAndPointer(wrapper, hitNodes, points, formatValue);

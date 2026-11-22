@@ -126,7 +126,7 @@ export function mountCalendar(
 
   const headerMonthBtn = el('button', {
     type: 'button',
-    class: 'inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 py-1 text-sm font-bold text-slate-900 hover:bg-slate-100 cursor-pointer',
+    class: 'inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1 text-sm font-bold text-slate-900 hover:bg-slate-100 cursor-pointer',
     'aria-expanded': 'false'
   });
 
@@ -134,7 +134,7 @@ export function mountCalendar(
     'button',
     {
       type: 'button',
-      class: 'inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 cursor-pointer',
+      class: 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 cursor-pointer',
       'aria-label': 'Previous month'
     },
     icon('chevron-up', 'size-4')
@@ -144,7 +144,7 @@ export function mountCalendar(
     'button',
     {
       type: 'button',
-      class: 'inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 cursor-pointer',
+      class: 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 cursor-pointer',
       'aria-label': 'Next month'
     },
     icon('chevron-down', 'size-4')
@@ -208,8 +208,8 @@ export function mountCalendar(
         {
           type: 'button',
           class: isCurrent
-            ? 'min-h-9 rounded-lg bg-brand px-2 py-1.5 text-xs font-bold text-white cursor-pointer'
-            : 'min-h-9 rounded-lg bg-white px-2 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100 cursor-pointer'
+            ? 'min-h-11 rounded-lg bg-brand px-2 py-1.5 text-xs font-bold text-white cursor-pointer'
+            : 'min-h-11 rounded-lg bg-white px-2 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100 cursor-pointer'
         },
         `${mLabel} ${year}`
       );
@@ -247,11 +247,11 @@ export function mountCalendar(
         : `${formatDayAria(cell.ymd)}, no data`;
 
       let cellClasses =
-        'relative flex min-h-9 flex-col items-center justify-center rounded-lg p-1 text-xs transition-colors ';
+        'relative flex min-h-11 flex-col items-center justify-center rounded-lg p-1 text-xs transition-colors ';
       if (!cell.hasData) {
-        cellClasses += 'bg-slate-50/50 text-slate-400 cursor-not-allowed opacity-60';
+        cellClasses += 'border border-dashed border-slate-200 bg-slate-50 text-slate-600 cursor-not-allowed';
       } else if (!cell.inMonth) {
-        cellClasses += 'bg-slate-50 text-slate-500 hover:bg-slate-100 cursor-pointer';
+        cellClasses += 'bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer';
       } else {
         cellClasses += `${SHADE_CLASSES[cell.shade]} cursor-pointer`;
       }
