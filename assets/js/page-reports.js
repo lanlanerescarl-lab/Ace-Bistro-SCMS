@@ -50,7 +50,7 @@ if (navList) {
           linkAttrs,
           el('span', { text: rep.title.replace(/ Report$/, '') }),
           el('span', {
-            class: 'text-[10px] font-semibold uppercase text-slate-500',
+            class: 'text-[11px] font-semibold uppercase text-slate-600',
             text: rep.kind === 'flow' ? 'Flow' : 'Snap'
           })
         )

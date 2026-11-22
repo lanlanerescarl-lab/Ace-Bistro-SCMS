@@ -26,7 +26,7 @@ export function renderRows(
         ? el(
             'div',
             { class: 'mt-2' },
-            el('a', { href: emptyAction.href, class: 'text-xs font-semibold text-brand underline hover:text-green-800' }, emptyAction.label)
+            el('a', { href: emptyAction.href, class: 'inline-flex min-h-11 items-center px-3 text-xs font-semibold text-brand underline hover:text-green-800' }, emptyAction.label)
           )
         : null
     );

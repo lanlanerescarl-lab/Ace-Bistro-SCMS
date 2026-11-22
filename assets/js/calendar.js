@@ -164,7 +164,7 @@ export function mountCalendar(
 
   const gridBox = el('div', {
     class: 'mt-1.5 grid grid-cols-7 gap-1',
-    role: 'grid',
+    role: 'group',
     'aria-label': `${label} monthly calendar`
   });
 

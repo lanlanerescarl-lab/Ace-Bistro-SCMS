@@ -85,7 +85,7 @@ function renderRoleAccessMatrix() {
           'a',
           {
             href: navItem.href,
-            class: 'inline-flex items-center gap-2 font-semibold text-brand hover:text-green-800 hover:underline'
+            class: 'inline-flex min-h-11 items-center gap-2 py-1 font-semibold text-brand hover:text-green-800 hover:underline'
           },
           icon(navItem.icon, 'size-4'),
           el('span', { text: navItem.label })
